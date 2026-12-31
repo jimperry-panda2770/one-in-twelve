@@ -20,6 +20,7 @@
   let loaded = data.load(), state = loaded.state;
   let at = 'home', phase = '', from = null, last = 0, unsaved = 0, turn = 0, beaten = false;
   let falling = null; // how far each letter falls into the next Cascade grid
+  let landed = 0; // when the letters will have stopped falling. The clock waits for it
   let over = null, match = null; // the game that just ended, and the Word Match being played
 
   const plural = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -38,7 +39,7 @@
   const round = (action, picture, label, more = '') => `<button type="button" data-do="${action}" aria-label="${label}" ${more}>${picture}</button>`;
   const noteBtn = () => round('sound', icon('note', !state.sound), 'Sound', `aria-pressed="${state.sound}"`);
   const header = () => `<header class="top" data-safe><b>${esc(APP.name)}</b>${talkBtn()}${state ? noteBtn() : ''}${round('help', icon('help'), 'Help')}${round('menu', icon('more'), 'Menu')}</header>`;
-  const playHeader = title => `<header class="top" data-safe><b id="where">${title}</b>${noteBtn()}${round('pause', icon('pause'), 'Pause')}</header>`;
+  const playHeader = title => `<header class="top" data-safe><b id="where">${title}</b>${talkBtn()}${noteBtn()}${round('pause', icon('pause'), 'Pause')}</header>`;
   const starRow = (n, look = '') => `<span class="stars5 ${look}" role="img" aria-label="${plural(n, 'star')} out of 5">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${i <= n ? 'on' : ''}"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg>`).join('')}</span>`;
   const wordRow = (word, tag = '', note = '') => `<li><div><b class="word">${big(word)}${tag}</b><p>${esc(Words.meaning(word))}</p></div>${note}${round('sayword', icon('aloud'), `Read ${esc(word)} aloud`, `class="rd needs-voice" data-word="${esc(word)}"`)}</li>`;
   const LEARN = ' <span class="tag">To learn</span>';
@@ -115,6 +116,28 @@
     save(); go('play'); $('#board button').focus({ preventScroll: true });
   }
 
+  // Room is kept for the longest meanings, so the grid never moves when one shows. Which one takes the most lines depends on the screen, so several are measured.
+  const LONGEST = Words.all.map(Words.meaning).sort((a, b) => b.length - a.length).slice(0, 40).map(m => `<p>${esc(m)}</p>`).join('');
+
+  /* The letters fall. A phone with animations turned off is respected, unless the person asks for them in Game settings. */
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, slides = () => store.get('slide') ?? !calm();
+  // The found letters shrink away first. Gives back how long that takes.
+  function leave() {
+    if (!falling || !slides()) return 0;
+    for (const c of document.querySelectorAll('#board .good, #board .told')) c.animate([{}, { transform: 'scale(0)', opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+    return 200;
+  }
+  // Each letter starts above its place, drops, and bounces once. Columns go one after another, and lower letters go first.
+  function drop() {
+    const far = falling; falling = null; landed = 0; if (!far) return;
+    if (!slides()) { if (store.get('slide') === null && !store.get('slidetold')) { store.set('slidetold', true); toast('Your phone has animations turned off, so letters don’t slide. You can turn that on in Game settings.'); } return; }
+    cells().forEach((c, i) => {
+      if (!far[i]) return; const duration = 440 + far[i] * 50, delay = i % 5 * 30 + (4 - Math.floor(i / 5)) * 15; c.classList.add('fall');
+      c.animate([{ transform: `translateY(${far[i] * -100}%)`, easing: 'cubic-bezier(.45, 0, .85, .75)' }, { transform: 'none', offset: .76, easing: 'ease-out' }, { transform: 'translateY(-7%)', offset: .88, easing: 'ease-in' }, { transform: 'none' }], { duration, delay, fill: 'backwards' });
+      landed = Math.max(landed, performance.now() + delay + duration);
+    });
+  }
+
   const title = g => (endless(g) ? `Word ${g.count + 1}` : `Word ${g.count + 1} of ${Engine.ROUND}`);
   function drawPlay() {
     const g = state.game; if (!g) { go('home'); return; }
@@ -123,12 +146,12 @@
     main.innerHTML = `${playHeader(title(g))}<main id="main" class="play" data-safe><h1 class="sr" tabindex="-1">Find the hidden word</h1>
       <div class="status">${endless(g) ? `<span>Streak: <b>${g.streak}</b></span>` : `<span class="pips" role="img" aria-label="${plural(g.count, 'word')} done">${Array.from({ length: Engine.ROUND }, (_, i) => `<i class="${i < g.count ? (g.done[i].shown ? 'shown' : 'on') : ''}"></i>`).join('')}</span>`}<span id="score"></span></div>
       <div class="slots" id="slots"></div>
-      <div class="clue" id="clue"></div>
+      <div class="room"><div class="clue" id="clue"></div><div class="clue" aria-hidden="true"><div>${LONGEST}</div><i class="rd"></i></div></div>
       <div class="frame"><div id="board" role="group" aria-label="Letters, five rows of five">${[...g.grid].map((l, i) => `<button type="button" data-at="${i}" tabindex="${i ? -1 : 0}" aria-label="${l.toUpperCase()}, row ${Math.floor(i / 5) + 1}, column ${i % 5 + 1}"><b>${l.toUpperCase()}</b></button>`).join('')}</div></div>
       <div class="acts" id="acts"><button class="btn" type="button" data-do="letter">${icon('bulb')}<span>Letter${cost(Engine.LETTER)}</span></button><button class="btn" type="button" data-do="meaning">${icon('book')}<span>Meaning${cost(Engine.MEANING)}</span></button><button class="btn" type="button" data-do="showme">${icon('eye')}<span>Show me</span></button></div></main>`;
     drawHints(); drawScore();
     const board = $('#board');
-    if (falling) { cells().forEach((c, i) => { if (falling[i]) { c.classList.add('fall'); c.style.setProperty('--d', falling[i]); } }); falling = null; }
+    drop();
     board.addEventListener('pointerdown', slideStart); board.addEventListener('pointermove', slideMove); board.addEventListener('pointerup', slideEnd); board.addEventListener('pointercancel', () => { slide = null; mark(from === null ? [] : [from]); });
     board.addEventListener('keydown', boardKeys);
   }
@@ -150,7 +173,7 @@
   const paused = () => document.hidden || !!document.querySelector('dialog[open]');
   setInterval(() => {
     const now = performance.now(), gone = Math.min(1000, now - last); last = now;
-    if (at !== 'play' || phase !== 'seek' || paused()) return;
+    if (at !== 'play' || phase !== 'seek' || paused() || now < landed) return;
     const g = state.game; g.ms = Math.round(g.ms + gone); unsaved += gone; drawScore(); if (unsaved > 5000) save();
     if (g.plan) g.plan = Cascade.more(g.plan, g.level, state.used, g.count); // a little planning at a time
     const ready = state.wait && g.ms - g.hintAt >= state.wait * 1000 && !(g.letters >= 5 && g.meaning), acts = $('#acts');
@@ -170,6 +193,8 @@
   let slide = null;
   // The letter under a finger. Near the edge of the grid, the closest one.
   function under(event) {
+    // While letters fall, it's the one that was touched, not the one that belongs in that place.
+    if (performance.now() < landed) { const i = cells().indexOf(document.elementFromPoint(event.clientX, event.clientY)?.closest('#board button')); if (i >= 0) return i; }
     const box = $('#board').getBoundingClientRect(), spot = (p, start, size) => Math.min(4, Math.max(0, Math.floor((p - start) / size * 5)));
     return spot(event.clientY, box.top, box.height) * 5 + spot(event.clientX, box.left, box.width);
   }
@@ -235,7 +260,8 @@
     Engine.LINES[line].forEach((i, n) => { const c = cells()[i]; c.classList.add(shown ? 'told' : 'good'); c.style.setProperty('--n', n); });
     $('#slots').innerHTML = [...word].map(l => `<span class="on">${l.toUpperCase()}</span>`).join(''); $('#slots').setAttribute('aria-label', word.toUpperCase());
     $('#clue').innerHTML = `<p>${esc(Words.meaning(word))}</p>${round('sayword', icon('aloud'), `Read ${esc(word)} aloud`, `class="rd needs-voice" data-word="${esc(word)}"`)}`;
-    $('#acts').className = 'acts one'; $('#acts').innerHTML = `<button class="btn main" type="button" data-do="next">${ends ? 'See how you did' : 'Next word'}</button>`;
+    // The hint buttons stay underneath, out of sight, so the row keeps its height and the grid stays still.
+    $('#acts').className = 'acts one'; $('#acts').insertAdjacentHTML('beforeend', `<button class="btn main" type="button" data-do="next">${ends ? 'See how you did' : 'Next word'}</button>`);
     if (scored(g)) $('#score b').textContent = `${Engine.worth(finished)}%`;
     if (endless(g)) $('.status b').textContent = streak; else { const pip = document.querySelectorAll('.pips i')[count - 1]; pip.className = shown ? 'shown' : 'on'; }
     say(shown ? `The word was ${word}.` : `Yes! ${word}.`);
@@ -246,7 +272,11 @@
     setTimeout(() => { if (mine !== turn) return; let spoke = false; if (state.sound) spoke = Kit.speak(word, () => setTimeout(ready, 350)); if (!spoke) ready(); else setTimeout(ready, 5000); }, state.sound && !shown ? 420 : 0);
     if (shown) $('[data-do=next]').focus({ preventScroll: true });
   }
-  ACTIONS.next = () => { if (phase !== 'settled') return; if (state.game) { go('play'); $('#board button').focus({ preventScroll: true }); } else go('done'); };
+  ACTIONS.next = () => {
+    if (phase !== 'settled') return; if (!state.game) { go('done'); return; }
+    const deal = () => { go('play'); $('#board button').focus({ preventScroll: true }); }, wait = leave(), mine = turn; if (!wait) { deal(); return; }
+    phase = 'leaving'; setTimeout(() => { if (mine === turn) deal(); }, wait);
+  };
 
   function bestStreak(g) { const best = state.best[g.level] || NONE, k = kind(g); if (best[k] && g.top > best[k]) beaten = true; state.best[g.level] = { ...best, [k]: Math.max(best[k], g.top) }; }
   // Works out the result once, and remembers a new best.
@@ -258,18 +288,27 @@
   }
 
   /* ---------- Pause ---------- */
+  // Back goes home from here. Every other way of closing it carries on with the game. A phone may close it by itself
+  // and only say so afterwards, so anything that isn't a tap or Esc is Back.
+  let carryOn = false;
+  const pauseOpen = () => Kit.sheet.open && !!$('#paused');
+  addEventListener('click', () => { if (!Kit.sheet.open) carryOn = true; });
+  addEventListener('keydown', event => { if (event.key === 'Escape' && pauseOpen() && !Kit.feed.open) carryOn = true; }, true);
+  Kit.sheet.addEventListener('close', () => { if (Kit.sheet.open || !$('#paused') || carryOn || (at !== 'play' && at !== 'match')) return; ACTIONS.home(); });
   ACTIONS.pause = () => {
-    if (at === 'match') { open('Paused', `<div class="menu">${row('help', 'How to play', 'help')}${row('gear', 'Game settings', 'settings')}${row('look', 'Colors and text size', 'look')}${row('home', 'Leave Word Match', 'home')}</div>`, 'Keep playing'); allSafe(); return; }
-    const g = state.game; if (!g || phase === 'settled') { if (g) open('Paused', `<div class="menu">${row('home', 'Home, and keep my place', 'home')}</div>`, 'Keep playing'); allSafe(); return; }
-    open('Paused', `<p>${title(g)}. The clock has stopped.</p><div class="menu">${row('help', 'How to play', 'help')}${row('gear', 'Game settings', 'settings')}${row('look', 'Colors and text size', 'look')}${row('home', 'Home, and keep my place', 'home')}${row('flag', 'End this game', 'endgame')}</div>`, 'Keep playing'); allSafe();
+    if (phase === 'leaving') go('play'); // the next word is already waiting
+    carryOn = false;
+    if (at === 'match') { open('Paused', `<div class="menu" id="paused">${row('help', 'How to play', 'help')}${row('gear', 'Game settings', 'settings')}${row('look', 'Colors and text size', 'look')}${row('home', 'Leave Word Match', 'home')}</div>`, 'Keep playing'); allSafe(); return; }
+    const g = state.game; if (!g || phase === 'settled') { if (g) open('Paused', `<div class="menu" id="paused">${row('home', 'Home, and keep my place', 'home')}</div>`, 'Keep playing'); allSafe(); return; }
+    open('Paused', `<p>${title(g)}. The clock has stopped.</p><div class="menu" id="paused">${row('help', 'How to play', 'help')}${row('gear', 'Game settings', 'settings')}${row('look', 'Colors and text size', 'look')}${row('home', 'Home, and keep my place', 'home')}${row('flag', 'End this game', 'endgame')}</div>`, 'Keep playing'); allSafe();
   };
   ACTIONS.home = () => { close(); keep(); go('home'); $('h1').focus(); };
   ACTIONS.endgame = () => ask('End this game?', state.game.count ? `You’ll see the ${plural(state.game.count, 'word')} from this game.` : 'You haven’t finished a word yet.', 'End this game', () => {
     const g = state.game; state.game = null; if (!g.count) { save(); go('home'); return; } finish(g, false); go('done');
   });
   ACTIONS.settings = () => {
-    open('Game settings', `<form id="setf" data-saved>${Kit.seg('wait', WAITS, String(state.wait), 'Offer a hint after')}<p class="soft small">The hint buttons glow when the time is up. Nothing is used unless you tap one.</p>${Kit.tick('sound', state.sound, 'Sound, and say each word when it’s found')}</form>`, 'Done'); allSafe();
-    $('#setf').addEventListener('change', () => { const d = new FormData($('#setf')), sound = d.has('sound'); state.wait = Number(d.get('wait')); if (sound !== state.sound) { state.sound = sound; for (const b of document.querySelectorAll('[data-do=sound]')) { b.innerHTML = icon('note', !sound); b.setAttribute('aria-pressed', sound); } } $('#acts')?.classList.remove('glow'); save(); });
+    open('Game settings', `<form id="setf" data-saved>${Kit.seg('wait', WAITS, String(state.wait), 'Offer a hint after')}<p class="soft small">The hint buttons glow when the time is up. Nothing is used unless you tap one.</p>${Kit.tick('sound', state.sound, 'Sound, and say each word when it’s found')}${Kit.tick('slide', slides(), 'Slide the letters down in Cascade')}</form>`, 'Done'); allSafe();
+    $('#setf').addEventListener('change', event => { if (event.target.name === 'slide') { store.set('slide', event.target.checked); return; } const d = new FormData($('#setf')), sound = d.has('sound'); state.wait = Number(d.get('wait')); if (sound !== state.sound) { state.sound = sound; for (const b of document.querySelectorAll('[data-do=sound]')) { b.innerHTML = icon('note', !sound); b.setAttribute('aria-pressed', sound); } } $('#acts')?.classList.remove('glow'); save(); });
   };
 
   /* ---------- How it went ---------- */
@@ -394,7 +433,7 @@
   /* ---------- Help and the first-use walkthrough ---------- */
   const HELP = [
     ['Find the word', ['One five-letter word is hiding on one of 12 lines: five across, five down and two diagonals. The other lines only look like words.', 'Slide your finger across all five letters, or tap the first letter and then the last. With a keyboard, use the arrow keys and <b>Enter</b>.', 'If it isn’t the word, the line turns red and shakes. That costs nothing but the time.']],
-    ['Games', ['<b>Round</b> is ten words, with up to five stars. <b>Round Cascade</b> is the same, but with falling letters.', 'In <b>Cascade</b> and <b>Round Cascade</b>, the grid never starts over. The word you find leaves the grid, the letters above it fall, and new ones drop in. The next word is hiding in the new arrangement.', '<b>Infinite</b> gives you a whole new grid each time. It and <b>Cascade</b> keep going until you end them from Pause. Your streak is how many words in a row you find without a hint.', '<b>Relaxed</b> is ten words with no clock, no stars and free hints.', 'Tap <b>Pause</b>, then <b>Home, and keep my place</b>, to come back to a game later.']],
+    ['Games', ['<b>Round</b> is ten words, with up to five stars. <b>Round Cascade</b> is the same, but with falling letters.', 'In <b>Cascade</b> and <b>Round Cascade</b>, the grid never starts over. The word you find leaves the grid, the letters above it fall, and new ones drop in. The next word is hiding in the new arrangement. The clock starts when they land.', 'If your phone has animations turned off, letters change without sliding. To see them slide, tap <b>Menu</b>, then <b>Game settings</b>.', '<b>Infinite</b> gives you a whole new grid each time. It and <b>Cascade</b> keep going until you end them from Pause. Your streak is how many words in a row you find without a hint.', '<b>Relaxed</b> is ten words with no clock, no stars and free hints.', 'Tap <b>Pause</b>, then <b>Home, and keep my place</b>, to come back to a game later.']],
     ['Levels', ['<b>Easy</b> uses the most common words. <b>Medium</b> adds more, and <b>Hard</b> can use any of them. At least half of Hard’s words come from the hardest group.', 'On Easy and Medium, words read left to right or top to bottom. On Hard, a word can also run backwards.']],
     ['Hints', ['<b>Letter</b> shows the first letter, then the next one each time. <b>Meaning</b> shows what the word means.', '<b>Show me</b> gives you the word. It’s worth 0%, and goes to <b>My words</b> as one to learn.', 'The hint buttons glow when you’ve looked for a while. Tap <b>Menu</b>, then <b>Game settings</b>, to choose how long, or turn that off.']],
     ['Stars', ['Each word starts at 100%. After ten seconds it loses 1% each second, but time alone never takes it below 40%.', 'A letter costs 8% and the meaning costs 12%. A word you find is always worth at least 20%.', 'Your average for the round gives the stars: 90% is five, 75% is four, 60% is three and 45% is two. Finishing always earns one.']],
@@ -403,8 +442,8 @@
     ['Keep your words safe', ['Your words are only on this device. Tap <b>Menu</b>, then <b>Backup</b>, to save a backup file.']],
     ['Play without a signal', ['After you’ve opened the game once with a signal, it works without one.']],
     ['Updates', ['A message shows when an update is ready. Nothing changes while the game is open unless you tap <b>Update now</b>.', 'If you choose <b>Later</b>, the update may finish after you close the game. It then says which version you have.']],
-    ['The Back button', ['Your phone’s Back button closes what’s open. During a game it pauses. On the main screen, press it twice to leave.']],
-    ...(APP.inbox ? [['Feedback', ['Tap the speech bubble. It opens on top, so you don’t lose your place.']]] : []),
+    ['The Back button', ['Your phone’s Back button closes what’s open. During a game it pauses, and pressing it again goes to the main screen and keeps your place. On the main screen, press it twice to leave.']],
+    ...(APP.inbox ? [['Feedback', ['Tap the speech bubble. It’s at the top of every screen, even during a game. The clock stops, and you don’t lose your place.']]] : []),
     ...(voting ? [Vote.topic('Open <b>Menu</b>, then <b>Vote on ideas</b>.')] : []),
     ['Colors and text size', ['Tap <b>Menu</b>, then <b>Colors and text size</b>. For light and dark, <b>System</b> follows your phone.']],
     ...(self.Beta?.on() ? [['Testing', ['This game is still being tested. Tap <b>Menu</b>, then <b>Tester checklist</b>, to see what to try.']]] : [])
@@ -430,10 +469,17 @@
   /* ---------- Start ---------- */
   // Words about the game, never the person, that can go with feedback.
   const NAMES = { home: 'Home', play: 'Playing', done: 'Results', words: 'My words', match: 'Word Match', matched: 'Word Match results' };
+  // The hidden word goes by its number in the list, because the feedback form shows this and would give the answer away.
   APP.context = () => {
     if (!state) return 'Screen: Saved game needs attention';
     const g = state.game && at === 'play' ? state.game : null;
-    return `Screen: ${NAMES[at]}. Game: ${MODES[g?.mode || state.mode]}. Level: ${Engine.LEVELS[g?.level || state.level]}.${g ? ` Word ${g.count + 1}: ${g.word}. Hints: ${g.letters} letters${g.meaning ? ' and the meaning' : ''}.` : ''}`;
+    return `Screen: ${NAMES[at]}. Game: ${MODES[g?.mode || state.mode]}. Level: ${Engine.LEVELS[g?.level || state.level]}.${g ? ` Word ${g.count + 1}, number ${Words.all.indexOf(g.word) + 1} in the list. Hints: ${g.letters} letters${g.meaning ? ' and the meaning' : ''}.` : ''}`;
+  };
+  // The picture for feedback shows the game, even when Feedback was opened from Paused. Letters are hidden behind a pop-up, so they show for just this moment.
+  APP.picture = () => {
+    if (typeof Snapshot !== 'object') return '';
+    const skip = `#update, #ktoast, #kfeed, #leave, #backnote, .working, .sr${APP.leaveOut ? `, ${APP.leaveOut}` : ''}`; document.body.classList.toggle('shot', pauseOpen());
+    try { return Snapshot.take(pauseOpen() ? `${skip}, #ksheet` : skip) ? Snapshot.data() : ''; } finally { document.body.classList.remove('shot'); }
   };
   // An update message waits until a game is over.
   APP.busy = () => at === 'play' || at === 'match';
@@ -445,7 +491,7 @@
     loaded = data.load(); state = loaded.state; const playing = at === 'play' || at === 'match'; close(); go('home'); if (playing && state) toast('The game carried on in another window.');
   });
 
-  // The phone's Back button: it pauses a game, and goes home from anywhere else.
+  // The phone's Back button: it pauses a game, then goes home. It goes home from anywhere else.
   const back = () => { if (at === 'home' || !state) return false; if (at === 'play' || at === 'match') ACTIONS.pause(); else go('home'); return true; };
   if (typeof Back === 'object') Back.start({ back, depth: () => (at === 'home' || !state ? 1 : 2) });
   go('home');

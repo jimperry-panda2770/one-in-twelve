@@ -114,8 +114,8 @@ test('My words can be searched by word and by meaning, and typed code is never r
   await page.getByRole('searchbox').fill('<img src=x onerror="document.title=1">'); await expect(page.locator('#list')).toContainText('Nothing found'); await expect(page).toHaveTitle(site.app.name);
 });
 
-test('Back pauses a game, closes the pause, and goes home from the other screens', async ({ page, site }) => {
-  const press = () => page.evaluate(() => history.back()); await site.open(page, store(site)); await start(page); await press(); await expect(page.locator('#sheet-title')).toHaveText('Paused'); await press(); await expect(page.locator('#ksheet')).toBeHidden(); await expect(page.locator('#board')).toBeVisible();
+test('Back pauses a game, then goes home, and goes home from the other screens', async ({ page, site }) => {
+  const press = () => page.evaluate(() => history.back()); await site.open(page, store(site)); await start(page); await press(); await expect(page.locator('#sheet-title')).toHaveText('Paused'); await press(); await expect(page.locator('h1')).toHaveText('One word is hiding'); await page.getByRole('button', { name: /^Continue/ }).click(); await expect(page.locator('#board')).toBeVisible();
   await page.getByRole('button', { name: 'Pause' }).click(); await page.getByRole('button', { name: 'Home, and keep my place' }).click(); await page.getByRole('button', { name: /^My words/ }).click(); await press(); await expect(page.locator('h1')).toHaveText('One word is hiding');
 });
 

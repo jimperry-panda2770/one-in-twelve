@@ -6,7 +6,7 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'one-in-twelve',
   name: 'One in Twelve',
-  version: '1.1.0',
+  version: '1.2.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
   template: '1.3.1',
   url: 'https://jimperry-panda2770.github.io/one-in-twelve/',
@@ -39,6 +39,14 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.2.0', date: 'December 31, 2026', main: 'Letters slide into place, and Back takes you home.', items: [
+      'In Cascade and Round Cascade, the word you found shrinks away and the letters slide down. The clock starts when they land.',
+      'If your phone has animations turned off, you can still choose to see letters slide, in Game settings.',
+      'The grid stays still when a word or its meaning shows.',
+      'During a game, your phone’s Back button pauses. Press it again to go to the main screen. Your place is kept.',
+      'The speech bubble is now at the top during a game, so you can send feedback without pausing first. A picture you add shows the game.',
+      'Feedback no longer shows you the hidden word.'
+    ] },
     { version: '1.1.0', date: 'December 31, 2026', main: 'You can send feedback and vote on ideas.', items: [
       'Tap the speech bubble to rate the game, or to send an idea, a problem, a question or a comment. During a game, it’s on the Paused screen.',
       'You can add a picture of the screen. It goes only if you tick its box.',
