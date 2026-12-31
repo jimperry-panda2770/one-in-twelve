@@ -1,0 +1,17 @@
+# Once a month, suggests newer testing tools in one pull request for each group. It never merges them.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      testing-tools:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      workflow-steps:
+        patterns: ['*']
