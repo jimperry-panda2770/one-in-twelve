@@ -1,25 +1,13 @@
-# PWA Template
+# One in Twelve
 
-The standard starting point for Jim Perry's Progressive Web Apps (PWAs): apps that open in a browser, install to the Home Screen and work without a signal.
+A word game. One five-letter word is hiding in a 5 by 5 grid of letters, on one of 12 lines: five across, five down and two diagonals. It opens in a browser, installs to the Home Screen and works without a signal.
 
-It holds a small working app, the checks that keep it safe, and instructions for people and for Claude. The app is plain HTML, CSS and JavaScript. There is nothing to build, and the testing tools never reach the people using it.
+- **Round:** ten words and up to five stars. **Round Cascade** and **Cascade:** found words leave, letters fall, and the next word appears. **Infinite:** a new grid each time, until you stop. **Relaxed:** no clock and no stars.
+- **Easy, Medium and Hard** use more words each time. On Hard, words can also run backwards.
+- **Hints** show one letter at a time, or what the word means.
+- **My words** keeps every word with its meaning, and **Word Match** asks which word fits a meaning.
 
-## Start here
-
-| I want to | Read |
-| --- | --- |
-| Make a new app | [Getting started](docs/getting-started.md) |
-| Understand how the app works, and what I can remove | [Architecture](docs/architecture.md) |
-| Work with Claude | [Working with Claude](docs/working-with-claude.md) |
-| Make a change, or settle a conflict | [Branches and conflicts](docs/branches-and-conflicts.md) |
-| Test | [Testing](docs/testing.md) |
-| Keep people's information safe | [Security and data](docs/security-and-data.md) |
-| Put an app online, or update it | [Deployment](docs/deployment.md) |
-| Fix a bad release | [Recovery](docs/recovery.md) |
-| Choose a version number | [Versioning](docs/versioning.md) |
-| Improve this template, or bring improvements to an existing app | [Maintenance](docs/maintenance.md) |
-| Look up the shared kit and its settings | [The shared kit](docs/kit.md) |
-| Move a live app to the shared kit | [Moving to the kit](docs/moving-to-the-kit.md) |
+Made from [PWA-Template](https://github.com/jimperry-panda2770/PWA-Template). It is plain HTML, CSS and JavaScript. There is nothing to build.
 
 ## Try it on your computer
 
@@ -27,7 +15,7 @@ You need [Node.js](https://nodejs.org) 22 or newer and Git.
 
 ```bash
 npm ci            # installs the testing tools, once
-npm start         # shows the app at http://localhost:8080/PWA-Template/
+npm start         # shows the app at http://localhost:8080/one-in-twelve/
 npm run checks    # quick checks, in about ten seconds
 npx playwright install chromium                  # downloads the test browser, once
 npm test          # everything, in several minutes
@@ -54,25 +42,29 @@ Nothing here merges, publishes or changes settings by itself.
 ## Files
 
 ```text
-index.html  app.js  model.js  styles.css     the example app: replace these
-version.js  CHANGELOG.md                     the version, and what changed
-manifest.webmanifest  icon-*.png             the name and icon on the Home Screen
+index.html  app.js  styles.css               the screens and colors
+engine.js                                    the rules: grids, score, which word is next
+words.js                                     500 words and their meanings, in three groups
+known.js                                     knows other real words, so none hides in a grid by accident
+cascade.js                                   plans the falling letters a few words ahead
+sounds.js                                    three short sounds
+model.js                                     what is saved, and how it is checked
+version.js  CHANGELOG.md  checks.js          the version, what changed, what testers try
 data.js  sw.js                               safe saving, offline use and updates
-kit.js  kit.css  working.js  working.css     the shared kit: never edited inside an app
-saves.js  beta.js  snapshot.js               also in the kit: simple saving, tester checklist, a picture for feedback
-back.js  back.css  vote.js  vote.css         also in the kit: the Back button, voting on ideas
-theme.js  checks.js  qrcode.js               optional: colors, tester lists, QR code
-optional/idb-store.js                        optional: IndexedDB, for photos and large amounts
-scripts/  tests/                             checks and tests, never downloaded by people
-docs/  CLAUDE.md  .claude/  .github/         instructions, Claude's skills, GitHub setup
+kit.js and the other kit files               shared by all our apps: never edited here. See docs/kit.md
+scripts/  tests/  docs/  .claude/  .github/  checks, tests and instructions, never downloaded by people
 ```
+
+## Changing the words
+
+Edit `words.js`: one line for each word, `word|What it means`. Then run `npm run test:unit`. It checks that each word has five letters, isn't another word backwards, and has a short meaning that doesn't give it away. If the number of words changes, change it in `tests/unit/words.test.js` too, and in the tests that say "of 500".
 
 ## Privacy
 
-The starter app keeps everything on the device. It has no account, advertising or tracking. Feedback is off until an address is set.
+Everything stays on the device. There is no account, advertising or tracking. Feedback is off until an address is set.
 
 ## Credits
 
-Made by Jim Perry and Claude, an AI made by Anthropic. QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.
+Made by Jim Perry and Claude, an AI made by Anthropic. Grids are checked with An Array Of English Words by Zeke Sikelianos, under the MIT License (`words-license.txt`). The letters are Lexend, by The Lexend Project Authors, under the SIL Open Font License (`fonts-license.txt`). QR codes are drawn with QR Code Generator by Kazuhiko Arase, under the MIT License. The read aloud icon is by Microsoft, from Fluent System Icons, under the MIT License.
 
 No license has been chosen for this repository. Others can read it, but haven't been given permission to reuse it.

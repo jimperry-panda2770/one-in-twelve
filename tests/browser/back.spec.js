@@ -35,7 +35,7 @@ test('Back does nothing while the app is saving or sending', async ({ page, site
 });
 
 test('an app with several screens goes back one at a time, and a game can pause', async ({ page, site }) => {
-  site.edit('app.js', "Back.start({ back: () => false, depth: () => 1 });", "self.at = ['home']; self.goTo = s => { at.push(s); Back.need(at.length); }; Back.start({ back: () => { if (at.at(-1) === 'play') { at.pop(); at.push('paused'); return true; } if (at.length < 2) return false; at.pop(); return true; }, depth: () => at.length });"); await site.open(page); const at = () => page.evaluate(() => self.at.join());
+  site.edit('app.js', "Back.start({ back, depth: () => (at === 'home' || !state ? 1 : 2) });", "self.trail = ['home']; self.goTo = s => { trail.push(s); Back.need(trail.length); }; Back.start({ back: () => { if (trail.at(-1) === 'play') { trail.pop(); trail.push('paused'); return true; } if (trail.length < 2) return false; trail.pop(); return true; }, depth: () => trail.length });"); await site.open(page); const at = () => page.evaluate(() => self.trail.join());
   await page.locator('h1').click(); await page.evaluate(() => { self.goTo('list'); self.goTo('item'); self.goTo('play'); }); await press(page); await expect.poll(at).toBe('home,list,item,paused'); await press(page); await expect.poll(at).toBe('home,list,item'); await page.evaluate(() => Kit.open('Menu', '')); await press(page); await expect(page.locator('#ksheet')).toBeHidden(); expect(await at()).toBe('home,list,item');
   await press(page); await expect.poll(at).toBe('home,list'); await page.evaluate(() => self.goTo('other')); await press(page); await expect.poll(at).toBe('home,list'); await press(page); await expect.poll(at).toBe('home'); await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); expect(here(page, site)).toBe(true); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
 });
@@ -45,7 +45,7 @@ test('a reload in the middle keeps Back working', async ({ page, site }) => { aw
 test('the app works without back.js and vote.js', async ({ page, site }) => { for (const name of ['back', 'vote']) site.edit('index.html', `<script src="${name}.js"></script>\n`, ''); await site.open(page); await menu(page, 'Privacy'); await expect(page.locator('#sheet-title')).toHaveText('Privacy'); });
 
 test('opening a link to a place in the app is not a press of Back', async ({ page, site }) => {
-  site.edit('app.js', "Back.start({ back: () => false, depth: () => 1 });", "self.presses = 0; Back.start({ back: () => { presses++; return false; }, depth: () => 1 });"); await site.open(page); await page.locator('h1').click(); const presses = () => page.evaluate(() => self.presses);
+  site.edit('app.js', "Back.start({ back, depth: () => (at === 'home' || !state ? 1 : 2) });", "self.presses = 0; Back.start({ back: () => { presses++; return false; }, depth: () => 1 });"); await site.open(page); await page.locator('h1').click(); const presses = () => page.evaluate(() => self.presses);
   await page.evaluate(() => { location.hash = 'room=DUCK42'; }); await page.waitForTimeout(200); expect(await presses()).toBe(0); await expect(page.locator('#backnote.on')).toHaveCount(0);
   await press(page); await expect(page.locator('#backnote')).toHaveText(NOTE); expect(await presses()).toBe(1); expect(here(page, site)).toBe(true); await press(page); await expect.poll(() => page.url()).toContain('icon-192.png');
 });

@@ -9,8 +9,8 @@ const CACHE = PREFIX + APP.version;
 // Every file the app needs without a signal. The checks fail if one is missing or misspelled.
 const FILES = [
   './', 'index.html', 'styles.css', 'kit.css', 'working.css', 'back.css', 'vote.css',
-  'version.js', 'theme.js', 'data.js', 'model.js', 'working.js', 'qrcode.js', 'kit.js', 'back.js', 'vote.js', 'snapshot.js', 'checks.js', 'beta.js', 'app.js',
-  'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
+  'version.js', 'theme.js', 'data.js', 'known.js', 'words.js', 'engine.js', 'cascade.js', 'sounds.js', 'model.js', 'working.js', 'qrcode.js', 'kit.js', 'back.js', 'vote.js', 'snapshot.js', 'checks.js', 'beta.js', 'app.js',
+  'font-lexend.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'
 ];
 
 // All of the files are saved, or none are. If one fails, this version is dropped and the old one keeps working.
