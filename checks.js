@@ -3,9 +3,19 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.2.0': [
+    ['slide-in', 'Play <b>Round Cascade</b> and find a few words. Watch the letters after each one.', 'The word you found shrinks away. The letters above it slide down and new ones drop in, smoothly.'],
+    ['slide-clock', 'Watch the clock as the letters fall.', 'It stays at 0:00 until they land.'],
+    ['slide-off', 'During a game, tap the two lines at the top, then <b>Game settings</b>. Turn <b>Slide the letters down in Cascade</b> off, find a word, then turn it back on.', 'Letters change without sliding while it’s off, and slide again when it’s on.'],
+    ['still', 'Find some words and watch the edges of the grid. Try <b>Meaning</b> too.', 'The grid doesn’t move up or down.'],
+    ['back-home', 'During a game, press your phone’s Back button twice.', 'The first press pauses. The second goes to the main screen, where <b>Continue</b> has your place.'],
+    ['back-leave', 'On the main screen, press Back twice.', 'It says to press again to leave, then the game closes.'],
+    ['bubble-top', 'During a game, tap the speech bubble at the top. Tap the picture to see all of it, then close <b>Feedback</b>.', 'The picture shows the game, the hidden word isn’t named, and the clock didn’t run.'],
+    ['bubble-paused', 'Tap the two lines, then the speech bubble there.', 'The picture shows the game, not the Paused screen.']
+  ],
   '1.1.0': [
     ['bubble', 'Tap the speech bubble at the top. Choose stars, write a few words and tap <b>Send</b>.', 'It says it’s sending, then that it was sent.'],
-    ['bubble-play', 'During a game, tap Pause, then the speech bubble. Look at the box for a picture, but don’t tick it.', 'It names the game and word you’re on. The box for the picture isn’t ticked.'],
+    ['bubble-play', 'During a game, tap Pause, then the speech bubble. Look at the box for a picture, but don’t tick it.', 'It names the game and which word you’re on. The box for the picture isn’t ticked.'],
     ['bubble-back', 'Close <b>Feedback</b> without sending, then tap <b>Keep playing</b>.', 'You’re on the same word, and the clock didn’t run.'],
     ['vote', 'Tap <b>Menu</b>, then <b>Vote on ideas</b>.', 'Ideas to vote on show, or a message says there are none yet.']
   ],
@@ -29,7 +39,7 @@ APP.tests = {
     ['match', 'Find five words, then tap <b>Word Match</b>. Get one wrong on purpose.', 'You can try again, but it doesn’t earn a star. At the end it’s listed under Worth another look.'],
     ['aloud', 'In <b>My words</b>, tap the letter A with sound waves beside a word.', 'It says the word and what it means, clearly. If your phone has no voice of its own, the button isn’t there.'],
     ['quiet', 'Tap the music note, then find a word.', 'There’s no sound and no voice.'],
-    ['back', 'During a game, press your phone’s Back button.', 'The game pauses. Pressing it again goes back to the game.'],
+    ['back', 'During a game, press your phone’s Back button.', 'The game pauses. Pressing it again goes to the main screen and keeps your place.'],
     ['look', 'Tap <b>Menu</b>, then <b>Colors and text size</b>. Try each theme, <b>Dark</b>, <b>High contrast</b> and <b>Largest</b>, then play.', 'Everything is easy to read and nothing is cut off.'],
     ['offline', 'Turn on airplane mode and open the game from its icon.', 'It opens, and you can play.'],
     ['backup', 'Tap <b>Menu</b>, <b>Backup</b>, then <b>Save a backup file</b>. Then use <b>Bring back a backup file</b>.', 'Your words are the same as before.'],

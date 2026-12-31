@@ -5,6 +5,24 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.2.0] - 2026-12-31
+
+### Added
+- The speech bubble in the top bar during a game and Word Match.
+- **Slide the letters down in Cascade** in Game settings. Until it's changed, it follows the device's animation setting. A message says so once when letters don't slide.
+
+### Changed
+- Letters fall with the Web Animations API, in about 0.5 to 0.9 seconds, after the found letters shrink away in 0.2 seconds. The clock and the planning ahead wait until they land. A letter can be tapped while it falls.
+- Feedback names the hidden word by its number in the list, not the word itself.
+- The feedback picture leaves out the Paused sheet and shows the game behind it.
+
+### Fixed
+- Back closed the Paused sheet and returned to the game, so it could never leave. It now goes home and keeps the place.
+- The grid moved when the hint buttons changed to **Next word**, and when a long meaning showed. Both rows now keep their height.
+
+### Saved data
+- No change to the game's own shape. Two small settings are kept beside the color and text size choices: `slide` and `slidetold`.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
