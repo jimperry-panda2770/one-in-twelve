@@ -6,11 +6,11 @@ test('feedback sends only what the form says', async ({ page, site }) => {
   const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await expect(page.locator('#fb .seg span')).toHaveText(['Idea', 'Problem', 'Question', 'Comment']);
   await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('#fb .err')).toHaveText('Tap a star or write a comment.'); expect(got).toEqual([]);
   await page.getByRole('radio', { name: '4 stars: Good' }).check(); await page.getByRole('radio', { name: 'Comment', exact: true }).check(); await page.getByRole('textbox', { name: 'Comment' }).fill('I like it'); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect(page.locator('dialog.working')).toContainText('Sent. Thank you!');
-  expect(got).toHaveLength(1); expect(Object.keys(got[0]).sort()).toEqual(['admin', 'app', 'comment', 'details', 'id', 'kind', 'phone', 'stars', 'version']); expect(got[0]).toMatchObject({ app: site.app.id, version: site.app.version, stars: 4, kind: 'Comment', comment: 'I like it', details: 'Screen: My list', admin: false }); expect(got[0].phone).not.toBe(got[0].id);
+  expect(got).toHaveLength(1); expect(Object.keys(got[0]).sort()).toEqual(['admin', 'app', 'comment', 'details', 'id', 'kind', 'phone', 'stars', 'version']); expect(got[0]).toMatchObject({ app: site.app.id, version: site.app.version, stars: 4, kind: 'Comment', comment: 'I like it', details: 'Screen: Home. Game: Round. Level: Easy.', admin: false }); expect(got[0].phone).not.toBe(got[0].id);
 });
 
 test('the screen name is left out when the box is unticked', async ({ page, site }) => {
-  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include where I was/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short'); expect(got[0]).not.toHaveProperty('details');
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('textbox', { name: 'Comment' }).fill('Short'); await page.getByRole('checkbox', { name: /Include what I was playing/ }).uncheck(); await page.getByRole('button', { name: 'Send', exact: true }).click(); await expect.poll(() => got.length).toBe(1); expect(got[0].comment).toBe('Short'); expect(got[0]).not.toHaveProperty('details');
 });
 
 test('feedback waits when there is no signal, and is sent once later', async ({ page, site, errors }) => {
@@ -58,7 +58,7 @@ test('a reported issue is sent once feedback is on', async ({ page, site }) => {
 });
 
 test('the app works without the optional parts', async ({ page, site }) => {
-  for (const name of ['checks', 'beta', 'theme', 'qrcode']) site.edit('index.html', `<script src="${name}.js"></script>\n`, ''); await site.open(page); await expect(page.locator('#items')).toBeAttached(); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await expect(page.locator('#ksheet .line').first()).toHaveText('Colors and text size'); await expect(page.locator('#ksheet')).not.toContainText('Tester');
+  for (const name of ['checks', 'beta', 'theme', 'qrcode']) site.edit('index.html', `<script src="${name}.js"></script>\n`, ''); await site.open(page); await expect(page.locator('#choose')).toBeAttached(); await page.getByRole('button', { name: 'Menu', exact: true }).click(); await expect(page.locator('#ksheet .line').first()).toHaveText('Colors and text size'); await expect(page.locator('#ksheet')).not.toContainText('Tester');
 });
 
 /* ---------- Settings: how apps differ without changing the kit ---------- */
@@ -85,7 +85,7 @@ test('an app can use data-do for itself, and give the kit data-k', async ({ page
 });
 
 test('extra icons and extra help topics come from the app', async ({ page, site }) => {
-  setting(site, "icons: { horn: 'M1 2h3', help: 'M9 9h9' }, helpExtra: [['Zebra crossing', ['Only in a search.']]],"); await site.open(page); expect(await page.evaluate(() => [Kit.icon('horn').includes('M1 2h3'), Kit.icon('help').includes('M9 9h9'), Kit.icon('note', true).includes('M3 3l18 18')])).toEqual([true, true, true]);
+  site.edit('version.js', 'icons: {', "icons: { horn: 'M1 2h3', help: 'M9 9h9',"); setting(site, "helpExtra: [['Zebra crossing', ['Only in a search.']]],"); await site.open(page); expect(await page.evaluate(() => [Kit.icon('horn').includes('M1 2h3'), Kit.icon('help').includes('M9 9h9'), Kit.icon('note', true).includes('M3 3l18 18')])).toEqual([true, true, true]);
   await page.getByRole('button', { name: 'Help' }).click(); await expect(page.locator('#hl')).not.toContainText('Zebra'); await page.getByRole('searchbox').fill('zebra'); await expect(page.locator('#hl')).toContainText('Only in a search.');
 });
 

@@ -70,5 +70,12 @@ test('changing the app without raising the version is caught', t => {
   fs.appendFileSync(path.join(root, 'app.js'), '\n// changed\n'); assert.match(run(), /version was raised/);
 });
 
+test('a new app’s first version isn’t compared with the template’s, but its next one is compared with its own', { skip: REPO === 'PWA-Template' && 'Only a real app can test this.' }, t => {
+  const root = copy(t), git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' }), now = fs.readFileSync(path.join(root, 'version.js'), 'utf8');
+  const keep = text => { fs.writeFileSync(path.join(root, 'version.js'), text); git('add', '-A'); git('commit', '-q', '-m', 'Save'); return git('rev-parse', 'HEAD').trim(); }, run = base => checkPwa(root, { repo: REPO, base }).problems.join('\n'); git('init', '-q', '-b', 'main');
+  const starter = keep(now.replace(/\bid: '[^']+'/, "id: 'pwa-template'").replace(/\n {2}version: '[^']+'/, "\n  version: '99.0.0'")), first = keep(now); fs.appendFileSync(path.join(root, 'app.js'), '\n// changed\n');
+  assert.equal(run(starter), ''); assert.match(run(first), /version was raised/);
+});
+
 test('versions are compared as numbers, not words', () => { assert.ok(higher('1.10.0', '1.9.9')); assert.ok(!higher('1.2.0', '1.2.0')); assert.ok(!higher('1.2.3', '2.0.0')); });
 test('the repository name is found', () => { assert.ok(repoName(ROOT)); });

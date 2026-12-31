@@ -19,7 +19,7 @@ class FakeStorage {
 }
 
 function load(...files) {
-  const box = { console, structuredClone, crypto: globalThis.crypto }; box.self = box; vm.createContext(box);
+  const box = { console, structuredClone, atob, performance, crypto: globalThis.crypto }; box.self = box; vm.createContext(box);
   for (const name of files) vm.runInContext(fs.readFileSync(path.join(ROOT, name), 'utf8'), box, { filename: name });
   return box;
 }

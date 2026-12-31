@@ -54,6 +54,15 @@ const test = base.test.extend({
 
 const saved = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 const menu = async (page, name) => { await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.locator('#ksheet .menu').getByRole('button', { name }).click(); }; // a line in the menu, not the speech bubble above it
-const addItem = async (page, text) => { await page.getByLabel('Add to the list').fill(text); await page.getByRole('button', { name: 'Add', exact: true }).click(); };
 
-module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, saved, menu, addItem };
+/* ---------- Playing the game ---------- */
+const start = async (page, { mode, level } = {}) => { for (const name of [mode, level]) if (name) await page.getByRole('radio', { name, exact: true }).check(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('#board').waitFor(); };
+const game = async page => (await saved(page, `${APP.id}.data`)).game;
+// The five places of a line, counted from the top left. skip picks a line that isn't the hidden word's.
+const places = async (page, skip = 0) => { const { line } = await game(page); return page.evaluate(n => Engine.LINES[n], (line + skip) % 12); };
+const cell = (page, i) => page.locator('#board button').nth(i);
+const tapLine = async (page, spots) => { await cell(page, spots[0]).click(); await cell(page, spots[4]).click(); };
+const solve = async page => { await page.locator('#acts [data-do=letter]').waitFor(); await tapLine(page, await places(page)); await page.locator('#board .good').first().waitFor(); };
+const next = page => page.locator('[data-do=next]').click();
+
+module.exports = { test, expect: base.expect, APP, ROOT, FOLDER, saved, menu, start, game, places, cell, tapLine, solve, next };

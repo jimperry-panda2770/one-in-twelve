@@ -143,7 +143,10 @@ function checkPwa(root, { repo = repoName(root), base = process.env.CHECK_BASE }
     const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     let before = null; try { before = git('show', `${base}:version.js`); } catch { /* main has no app yet */ }
     const old = /version:\s*'(\d+\.\d+\.\d+)'/.exec(before || '')?.[1];
-    if (old) {
+    // A new app's main still holds the template's starter app. That is a different app, so its version number says nothing about this one.
+    const starter = /\bid:\s*'pwa-template'/.test(before || '') && app.id !== 'pwa-template';
+    if (starter) passed.push('This is the first version. main still has the template’s starter app');
+    else if (old) {
       const changed = git('diff', '--name-only', base, '--').split('\n').filter(f => f === 'sw.js' || offline.includes(f));
       check(!changed.length || higher(app.version, old), 'The version was raised, because the app changed', `raise it above ${old}. Changed: ${changed.join(', ')}`);
     } else passed.push('No earlier version on main to compare with');

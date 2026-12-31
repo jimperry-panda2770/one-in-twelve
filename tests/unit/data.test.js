@@ -1,9 +1,10 @@
 'use strict';
-// Proves that people's saved information survives upgrades, failures, damage and backups.
+// Proves that data.js keeps people's saved information through upgrades, failures, damage and backups.
+// It uses a pretend app with two older shapes. game.test.js checks what this game saves.
 const test = require('node:test'), assert = require('node:assert/strict');
 const { FakeStorage, load, plain } = require('./helpers.js'), samples = require('./samples.js');
 
-const { Data, Model } = load('version.js', 'data.js', 'model.js'), KEY = `${Model.id}.data`;
+const { Data, Model } = load('version.js', 'data.js', 'tests/unit/example-model.js'), KEY = `${Model.id}.data`;
 const make = (storage, model = Model) => { let clock = 1767000000000; return Data.create(model, { storage, now: () => clock++, appVersion: '1.0.0' }); };
 const texts = state => plain(state.items.map(i => i.text));
 const dones = state => plain(state.items.map(i => i.done));

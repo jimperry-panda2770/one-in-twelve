@@ -20,7 +20,7 @@ test('feedback opens over a half-filled form without losing it, and can send ano
 });
 
 test('stars by themselves can say where someone was', async ({ page, site }) => {
-  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('radio', { name: '5 stars: Love it' }).check(); await sendIt(page); await expect.poll(() => got.length).toBe(1); expect(got[0]).toMatchObject({ stars: 5, kind: 'Rating', comment: '', details: 'Screen: My list' });
+  const got = await withInbox(site); await site.open(page); await menu(page, 'Feedback'); await page.getByRole('radio', { name: '5 stars: Love it' }).check(); await sendIt(page); await expect.poll(() => got.length).toBe(1); expect(got[0]).toMatchObject({ stars: 5, kind: 'Rating', comment: '', details: 'Screen: Home. Game: Round. Level: Easy.' });
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) test(`the five stars stay on one row and nothing is cut off, ${width} wide`, async ({ page, site }) => {
