@@ -1,6 +1,6 @@
 'use strict';
 // Fits every screen, and can be used by everyone. The automatic check finds many problems, but not all of them.
-const { AxeBuilder } = require('@axe-core/playwright'), { test, expect, menu, start, APP } = require('./site.js'), samples = require('../unit/samples.js');
+const { AxeBuilder } = require('@axe-core/playwright'), { test, expect, menu, start, APP } = require('./site.js'), samples = require('../unit/samples.js'), { withInbox } = require('./inbox.js');
 const SCREENS = [[320, 568, 'small phone'], [390, 844, 'phone'], [844, 390, 'phone on its side'], [820, 1180, 'tablet'], [1440, 900, 'computer']];
 const SHEETS = [...(APP.testing ? ['Tester checklist'] : []), 'Colors and text size', 'Game settings', 'Backup', 'Feedback', ...(APP.share ? ['Share'] : []), 'Put it on your phone', 'What’s new', 'Privacy', 'About this app'];
 const look = (site, l) => ({ [`${site.app.id}.look`]: JSON.stringify(l) });
@@ -48,4 +48,13 @@ for (const mode of ['light', 'dark']) for (const theme of ['lagoon', 'meadow', '
   await page.getByRole('button', { name: /^Continue/ }).click(); await page.locator('#board button').first().click(); expect(await axe(page), 'playing').toEqual([]); await page.evaluate(() => document.querySelector('#acts').classList.add('glow')); expect(await axe(page), 'glowing').toEqual([]); await page.getByRole('button', { name: 'Show me' }).click(); expect(await axe(page), 'shown').toEqual([]);
   await page.getByRole('button', { name: 'Pause' }).click(); await page.getByRole('button', { name: 'Home, and keep my place' }).click(); await page.getByRole('button', { name: /^My words/ }).click(); expect(await axe(page), 'My words').toEqual([]); await page.locator('main [data-do=match]').click(); expect(await axe(page), 'Word Match').toEqual([]);
   const word = await page.evaluate(() => { const t = document.querySelector('.ask p').textContent; return Words.all.find(w => Words.meaning(w) === t); }); await page.locator(`.options .btn:not([data-word=${word}])`).first().click(); await page.locator(`.options [data-word=${word}]`).click(); expect(await axe(page), 'answered').toEqual([]);
+});
+
+for (const width of [320, 360, 390]) test(`with feedback on, the top bar fits ${width} wide at every text size`, async ({ page, site }) => {
+  await page.setViewportSize({ width, height: 700 }); await withInbox(site);
+  for (const text of ['normal', 'large', 'xl', 'xxl']) {
+    await site.open(page, { [site.key]: JSON.stringify({ ...samples.GAME, game: null }), ...look(site, { text }) }); await expect(page.locator('header button')).toHaveCount(4); expect(await tooWide(page), text).toEqual([]);
+    const bar = await page.evaluate(() => { const b = document.querySelector('header b'), r = document.createRange(), t = b.firstChild; let at = 0; const split = t.data.split(' ').some(w => { r.setStart(t, at); r.setEnd(t, at + w.length); at += w.length + 1; return r.getClientRects().length > 1; }); return { split, small: [...document.querySelectorAll('header button')].some(x => x.getBoundingClientRect().width < 44), over: b.scrollWidth > b.clientWidth + 1 }; });
+    expect(bar, text).toEqual({ split: false, small: false, over: false });
+  }
 });

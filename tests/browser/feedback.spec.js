@@ -78,3 +78,16 @@ test('the choices are named System, Light and Dark, and an earlier choice is kep
   await site.open(page, look(site, { look: 'meadow', mode: 'dark' })); await menu(page, 'Colors and text size'); await expect(page.locator('#lookf .seg').first().locator('span')).toHaveText(['System', 'Light', 'Dark']); await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked(); await page.getByRole('radio', { name: 'System' }).check(); expect((await kept(page, site, 'look')).mode).toBe('auto');
   const back = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor); await page.emulateMedia({ colorScheme: 'light' }); const day = await back(); await page.emulateMedia({ colorScheme: 'dark' }); expect(await back()).not.toBe(day);
 });
+
+/* ---------- This game ---------- */
+test('the real address is the approved one, and the policy lets it through', async () => {
+  const fs = require('node:fs'), path = require('node:path'), { ROOT } = require('./site.js'), { readApp } = require('../../scripts/project.js'), real = readApp(ROOT);
+  expect(real.inbox).toMatch(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/); expect(real.hosts).toEqual(['https://script.google.com', 'https://script.googleusercontent.com']); expect(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')).toContain("connect-src 'self' https://script.google.com https://script.googleusercontent.com;");
+});
+
+test('feedback from a paused game says where someone was, and the game is just as it was', async ({ page, site }) => {
+  const { start, game } = require('./site.js'), got = await withInbox(site); await site.open(page); await expect(page.locator('header [aria-label=Feedback]')).toBeVisible(); await start(page, { mode: 'Round Cascade', level: 'Hard' }); const before = await game(page);
+  await page.getByRole('button', { name: 'Pause' }).click(); const time = await page.locator('#score').textContent(); await page.locator('#ksheet .bar [aria-label=Feedback]').click(); await expect(feed(page)).toContainText('Include what I was playing'); await page.getByRole('textbox', { name: 'Comment' }).fill('Fun'); await page.waitForTimeout(1200); await sendIt(page); await expect.poll(() => got.length).toBe(1);
+  expect(got[0]).toMatchObject({ app: 'one-in-twelve', comment: 'Fun', details: `Screen: Playing. Game: Round Cascade. Level: Hard. Word 1: ${before.word}. Hints: 0 letters.` }); expect(got[0]).not.toHaveProperty('picture');
+  await page.locator('dialog.working').click(); await feed(page).getByRole('button', { name: 'Done' }).click(); await page.getByRole('button', { name: 'Keep playing' }).click(); expect((await page.locator('#board b').allTextContents()).join('').toLowerCase()).toBe(before.grid); expect(await page.locator('#score').textContent()).toBe(time);
+});

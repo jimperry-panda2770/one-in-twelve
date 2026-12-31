@@ -36,7 +36,7 @@ const BREAKS = {
   'no content security policy': [r => edit(r, 'index.html', 'Content-Security-Policy', 'X-Nothing'), /has a content security policy/],
   'a policy that allows code in the page': [r => edit(r, 'index.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'"), /unsafe/],
   'an outside address nobody approved': [r => edit(r, 'index.html', "connect-src 'self'", "connect-src 'self' https://tracker.example"), /Outside addresses/],
-  'feedback that the policy would block': [r => edit(r, 'version.js', "inbox: ''", "inbox: 'https://script.google.com/x'"), /Feedback can reach/],
+  'feedback that the policy would block': [r => edit(r, 'version.js', /inbox: '[^']*'/, "inbox: 'https://elsewhere.example/x'"), /Feedback can reach/],
   'a page people can’t zoom': [r => edit(r, 'index.html', 'initial-scale=1', 'initial-scale=1, maximum-scale=1'), /zoom/],
   'no language': [r => edit(r, 'index.html', '<html lang="en">', '<html>'), /language/]
 };

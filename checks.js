@@ -3,6 +3,12 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.1.0': [
+    ['bubble', 'Tap the speech bubble at the top. Choose stars, write a few words and tap <b>Send</b>.', 'It says it’s sending, then that it was sent.'],
+    ['bubble-play', 'During a game, tap Pause, then the speech bubble. Look at the box for a picture, but don’t tick it.', 'It names the game and word you’re on. The box for the picture isn’t ticked.'],
+    ['bubble-back', 'Close <b>Feedback</b> without sending, then tap <b>Keep playing</b>.', 'You’re on the same word, and the clock didn’t run.'],
+    ['vote', 'Tap <b>Menu</b>, then <b>Vote on ideas</b>.', 'Ideas to vote on show, or a message says there are none yet.']
+  ],
   '1.0.0': [
     ['slide', 'Tap <b>Play</b>. Slide your finger across the hidden word.', 'It turns green, the game says the word, and the next one comes by itself.'],
     ['tap', 'On the next word, tap its first letter, then its last.', 'It’s found the same way.'],

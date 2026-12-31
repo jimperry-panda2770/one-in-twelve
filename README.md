@@ -61,7 +61,7 @@ Edit `words.js`: one line for each word, `word|What it means`. Then run `npm run
 
 ## Privacy
 
-Everything stays on the device. There is no account, advertising or tracking. Feedback is off until an address is set.
+Words, results and settings stay on the device. There is no account, advertising or tracking. Feedback and votes are sent only when someone sends them, without a name or email. A random number goes with votes, so each phone counts once.
 
 ## Credits
 
