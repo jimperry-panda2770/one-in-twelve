@@ -6,16 +6,16 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'one-in-twelve',
   name: 'One in Twelve',
-  version: '1.0.0',
+  version: '1.1.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
   template: '1.3.1',
   url: 'https://jimperry-panda2770.github.io/one-in-twelve/',
 
-  // The address that receives feedback. Blank means feedback is off and nothing is sent or stored.
-  // To turn it on, see "Feedback" in docs/architecture.md. It needs Jim's approval.
-  inbox: '',
+  // The address of the App Feedback script. It takes feedback and votes, and gives back only the ideas chosen for the voting list.
+  // Blank would turn both off, and nothing would be sent or stored.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // Every outside address this app may contact. It must match connect-src in index.html exactly.
-  hosts: [],
+  hosts: ['https://script.google.com', 'https://script.googleusercontent.com'],
 
   // The page that lists all our apps. Blank hides the link. Leave it blank for a private app.
   more: 'https://jimperry-panda2770.github.io/app-list/',
@@ -39,6 +39,12 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.1.0', date: 'December 31, 2026', main: 'You can send feedback and vote on ideas.', items: [
+      'Tap the speech bubble to rate the game, or to send an idea, a problem, a question or a comment. During a game, it’s on the Paused screen.',
+      'You can add a picture of the screen. It goes only if you tick its box.',
+      'Vote on ideas is in the menu. Give a thumbs up or down, and see what’s planned.',
+      'An issue you mark in the Tester checklist is now sent.'
+    ] },
     { version: '1.0.0', date: 'December 30, 2026', main: 'The first version.', items: [
       'Find the one hidden word in a grid of 25 letters. It can run across, down or diagonally.',
       'Five games: Round has ten words and up to five stars. In Round Cascade and Cascade, letters fall to hide the next word. Infinite gives a new grid each time, and Relaxed has no clock.',

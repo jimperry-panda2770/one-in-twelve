@@ -5,6 +5,18 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- Feedback and voting, through the App Feedback script. The game is on its list of apps.
+- Tests run with feedback off, and turn it on with a small server on the same computer, so no test can reach the real address. One test checks the real settings.
+
+### Security
+- Two outside addresses, `script.google.com` and `script.googleusercontent.com`, in `hosts` and in the policy. Nothing goes to them until someone sends feedback, or opens or sends votes.
+
+### Saved data
+- No change to the game's own shape. The kit keeps unsent feedback, and a random number that goes only with votes.
+
 ## [1.0.0] - 2026-12-30
 
 The first version, made from PWA-Template 1.3.1 with shared kit 2.2.1.

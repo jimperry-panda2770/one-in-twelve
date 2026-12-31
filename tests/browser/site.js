@@ -3,7 +3,8 @@
    The copy can be changed while the app is open, which is how a published update looks to a phone. */
 const base = require('@playwright/test'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { serve } = require('../../scripts/serve.js'), { readApp } = require('../../scripts/project.js');
-const ROOT = path.join(__dirname, '..', '..'), APP = readApp(ROOT), FOLDER = 'example-app';
+// Feedback is off in every test's copy, so nothing can reach the real address. inbox.js turns it on with a server on this computer.
+const ROOT = path.join(__dirname, '..', '..'), APP = { ...readApp(ROOT), inbox: '', hosts: [] }, FOLDER = 'example-app';
 const SKIP = /^(node_modules|\.git|test-results|playwright-report|docs)([\\/]|$)/;
 
 const test = base.test.extend({
@@ -20,6 +21,8 @@ const test = base.test.extend({
     void errors;
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pwa-site-')), broken = new Set(), outside = [], allowed = new Set();
     fs.cpSync(ROOT, root, { recursive: true, filter: from => !SKIP.test(path.relative(ROOT, from)) });
+    const blank = (name, from, to) => { const file = path.join(root, name); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(from, to)); };
+    blank('version.js', /inbox: '[^']*'/, "inbox: ''"); blank('version.js', /hosts: \[[^\]]*\]/, 'hosts: []'); blank('index.html', /connect-src 'self'[^;]*/, "connect-src 'self'");
     const server = await serve({ getRoot: () => root, folder: FOLDER, answer: name => (broken.has(name) ? 500 : 0) });
     // Nothing in a test may reach the internet. Any attempt is written down.
     // The app's own security policy stops outside requests too, and a blocked one shows up as an error.
