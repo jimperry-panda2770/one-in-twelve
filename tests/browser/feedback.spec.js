@@ -9,7 +9,7 @@ const axe = async page => (await new AxeBuilder({ page }).withTags(['wcag2a', 'w
 test('the speech bubble is on every screen and sheet, and only when feedback is on', async ({ page, site }) => {
   await site.open(page); await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0); await withInbox(site); await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }); await site.open(page, {}, { walk: true }); await expect(page.locator('header .rd')).toBeVisible();
   for (const name of ['Backup', 'Privacy', 'What’s new']) { await menu(page, name); await expect(page.locator('#ksheet .bar [aria-label=Feedback]')).toBeVisible(); await page.keyboard.press('Escape'); }
-  await page.evaluate(() => Kit.ACTIONS.walk()); await page.locator('#ksheet .bar [aria-label=Feedback]').click(); await expect(feed(page)).toBeVisible(); await page.keyboard.press('Escape'); await expect(feed(page)).toBeHidden(); await expect(page.locator('#ksheet')).toContainText('Step 1 of');
+  await page.evaluate(() => Kit.ACTIONS.walk()); await page.locator('#ksheet .bar [aria-label=Feedback]').click(); await expect(feed(page)).toBeVisible(); await page.keyboard.press('Escape'); await expect(feed(page)).toBeHidden(); await expect(page.locator('#ksheet')).toContainText('1 of 5');
 });
 
 test('feedback opens over a half-filled form without losing it, and can send another', async ({ page, site }) => {

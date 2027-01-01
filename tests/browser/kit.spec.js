@@ -126,3 +126,16 @@ test('Help search looks at the words people see, not at how they are written', a
   for (const hidden of ['quagga', 'strong', 'amp;', 'onerror']) { await box.fill(hidden); await expect(page.locator('#hn'), hidden).toBeVisible(); }
   expect(await page.evaluate(() => self.ran)).toBeUndefined();
 });
+
+test('a short message closes with a tap, and the tap doesn’t reach what is behind it', async ({ page, site }) => {
+  await site.open(page); await page.evaluate(() => { self.through = 0; document.addEventListener('click', () => { self.through++; }); Kit.toast('Saved & <b>done</b>'); }); const box = page.locator('#ktoast'); await expect(box.locator('p')).toHaveText('Saved & <b>done</b>'); await expect(box).toHaveClass('on');
+  const at = await box.locator('p').boundingBox(); await page.mouse.click(at.x + 8, at.y + at.height / 2); await expect(box).not.toHaveClass('on'); await expect(box).toBeHidden(); expect(await page.evaluate(() => self.through)).toBe(0);
+  await page.evaluate(() => Kit.toast('Again')); await expect(box).toBeVisible(); await page.keyboard.press('Escape'); await expect(box).toBeHidden();
+});
+
+test('a short message can be read aloud, and stays until the reading is done', async ({ page, site }) => {
+  await page.addInitScript(() => { self.said = []; const fake = { getVoices: () => [{ name: 'Own', lang: 'en-US', localService: true, default: true }], speak: u => { self.said.push(u.text); self.finish = () => u.onend?.(); }, cancel() {}, addEventListener() {} }; Object.defineProperty(self, 'speechSynthesis', { value: fake }); self.SpeechSynthesisUtterance = function (text) { this.text = text; }; });
+  await page.clock.install(); await site.open(page); await page.evaluate(() => Kit.toast('Read me')); const box = page.locator('#ktoast'), button = box.getByRole('button', { name: 'Read this message aloud' }); await button.click(); expect(await page.evaluate(() => self.said)).toEqual(['Read me']); await page.evaluate(() => document.activeElement.blur());
+  await page.clock.runFor(9000); await expect(box).toBeVisible(); await page.evaluate(() => self.finish()); await page.clock.runFor(2000); await expect(box).toBeHidden();
+  await page.evaluate(() => Kit.toast('Not read')); await page.clock.runFor(6000); await expect(box).toBeHidden();
+});

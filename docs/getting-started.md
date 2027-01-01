@@ -21,20 +21,34 @@ This takes you from nothing to a new app that is ready for its first real featur
 
 You get the files, but not the settings. The first checks will show a red X. **That is expected:** they fail until the app has its own name, id and icons.
 
-## 2. Protect main (You)
+## 2. Set up GitHub, before anything else (You)
 
-Do this for every new repository. Rules aren't copied from the template.
+Do this for every new repository, before any work on the app. GitHub never copies settings from the template. It takes a few minutes.
+
+**Protect main**
 
 1. Save [protect-main.json](../.github/rulesets/protect-main.json) to your computer.
 2. In the new repository, open **Settings**, then **Rules**, then **Rulesets**.
 3. Choose **New ruleset**, then **Import a ruleset**, and pick that file.
-4. Check that it says **Active**, then choose **Create**. It blocks direct changes, force pushes and deleting `main`.
-5. After the checks have run once, edit it. Turn on **Require status checks to pass**, and add **All checks**. GitHub doesn't offer it before then.
-6. Leave the bypass list empty.
+4. Check that it says **Active**, and that the bypass list is empty.
+5. Choose **Create**.
 
-## 3. Turn on security features (You)
+It blocks direct changes, force pushes and deleting `main`. It also stops every merge until **All checks** passes. You don't have to add that yourself.
 
-Open **Settings**, then **Advanced Security**. Turn on **Dependabot alerts**, **Secret scanning** and **Push protection** if they aren't on. You can also turn on **CodeQL** with its default setup. GitHub sometimes moves or renames these.
+**Turn on security**
+
+1. Open **Settings**, then **Advanced Security**.
+2. Turn on **Dependabot alerts** and **Dependabot security updates**.
+3. Turn on **Secret scanning** and **Push protection**, if they aren't on.
+4. Next to **CodeQL analysis**, choose **Set up**, then **Default**, then **Enable CodeQL**.
+
+GitHub sometimes moves or renames these.
+
+## 3. Check the setup (Claude)
+
+`npm run check:setup` lists what is on, what is missing and where to turn it on. It only reads, and never changes a setting. Anything it can't see, it asks you to look at. Claude runs it before the first pull request, and stops if something is missing.
+
+For another repository: `npm run check:setup -- jimperry-panda2770/garden-notes`
 
 ## 4. Give the app its name (Claude)
 

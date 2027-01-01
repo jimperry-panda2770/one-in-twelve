@@ -3,6 +3,13 @@
 // Every version in version.js needs a list here. Each line: a short id that never changes, what to do, and what should happen.
 // Words in <b> are names on the screen, exactly as shown. This file is public: never put names or private details in it.
 APP.tests = {
+  '1.3.0': [
+    ['walk-buttons', 'Tap the question mark, then <b>Show me around</b>. Tap <b>Next</b> to the end, then <b>Back</b>.', 'The buttons at the bottom never move. The last one says <b>Finish</b>.'],
+    ['walk-top', 'Look at the top of <b>Show me around</b>. Try the letter A, the speech bubble and the X.', 'The title and buttons are on one line. The step is read aloud, Feedback opens on top, and the X closes it.'],
+    ['walk-largest', 'Choose the largest text in <b>Colors and text size</b>, then open <b>Show me around</b> again.', 'Every button shows, and the words can be scrolled.'],
+    ['message-place', 'During a game, tap the music note.', 'The message sits above the hint buttons and doesn’t cover them.'],
+    ['message-close', 'Tap the music note again, then tap the message.', 'The message closes, and nothing behind it is tapped.']
+  ],
   '1.2.0': [
     ['slide-in', 'Play <b>Round Cascade</b> and find a few words. Watch the letters after each one.', 'The word you found shrinks away. The letters above it slide down and new ones drop in, smoothly.'],
     ['slide-clock', 'Watch the clock as the letters fall.', 'It stays at 0:00 until they land.'],

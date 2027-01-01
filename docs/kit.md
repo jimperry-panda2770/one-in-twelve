@@ -46,6 +46,7 @@ Plain values only. `sw.js` sends this file to the page, and functions can't be s
 | `grownUps: { actions: ['vote', 'share', 'apps', 'install'], text: '…' }` | Puts those buttons behind the grown-ups question for ten minutes at a time. In a children's game, include `vote`, and **never `feedback`** | No question |
 | `share`, `invite`, `more`, `thanks` | Sharing, the message that goes with it, our app list, and thanks | |
 | `qr: 'qr.svg'` | A picture of the QR code, for an app without `qrcode.js` | Drawn by `qrcode.js`, or no code |
+| `above: '#keys'` | The app's own buttons at the bottom, when they aren't fixed there, such as in a game that fills the screen. Short messages stay above them | The kit finds a row of tabs or buttons that is fixed at the bottom by itself |
 | `offline: false` | Changes "works without a signal" to "works like any other app" | Works without a signal |
 | `buttons: 'k'` | The kit's buttons use `data-k`, because the app uses `data-do` itself | `data-do` |
 | `readParts: '.card'`, `readBox: '.card'` | More pieces that read aloud reads as one, and places it can read by themselves | Headings, paragraphs, lists and so on |
@@ -85,8 +86,9 @@ An app that already uses the names in the template's `styles.css` doesn't need a
 | | |
 | --- | --- |
 | Sheets | `open(title, html, closeWord)`, `allSafe()`, `close()`, `whenClosed(fn)`, `ask(title, text, yesWord, fn, { danger })`, `sheet` |
+| Walkthroughs | `walk(title, steps, { at, lead, words, then })`. See below |
 | Buttons | `ACTIONS`, `row(icon, text, action, now, id)`, `button(action, words, main)`, `readBtn()` |
-| Words | `esc(text)`, `safe(text)` (never makes it safe twice), `toast(text)`, `say(text)`, `icon(name, slash)` |
+| Words | `esc(text)`, `safe(text)` (never makes it safe twice), `toast(text)` (closes with a tap, and can be read aloud), `say(text)`, `icon(name, slash)` |
 | Reading | `speak(text, then)` returns false when the phone has no voice of its own, `hush()`, `speech` |
 | Feedback | `talkBtn(class)` for the speech bubble, `queue(message)`, `sendBox()`, `sendRating({ stars, kind, comment })`, `phoneId()`, `newId()` |
 | Sharing | `shareText(text, url)`, `qr(address)`, `installed()` |
@@ -96,9 +98,29 @@ An app that already uses the names in the template's `styles.css` doesn't need a
 | Admin | `taskCard()`, `openTasks()`, `unused(days)`, `isAdmin()` |
 | Settings | `store.get(key)`, `store.set(key, value)`, under the app's own name |
 
-Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `install`, `news`, `apps`, `credits`, `check`, `update`, `later`, `reload`, `look`, `grown`, `tasks`, `close`.
+Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `install`, `news`, `apps`, `credits`, `check`, `update`, `later`, `reload`, `look`, `grown`, `tasks`, `close`, `walkstep`, `walkall`.
 
 `title`, and the words in `row`, `ask` and `tick`, are made safe by the kit. The `html` in `open` and the text of help topics are not: put `esc()` around anything a person typed.
+
+## Walkthroughs and guides
+
+```js
+Kit.walk('Show me around', [
+  { head: 'Welcome', html: '<p>This is a simple list.</p>' },
+  { head: 'Add and check off', html: '<p>Type something and tap <b>Add</b>.</p>' }
+], { words: 'own', then: () => store.set('walked', true) });
+```
+
+- One step shows at a time. **Back**, the count and **Next** never move, and only the step scrolls. The last button is **Finish**. Read aloud, Feedback and an X are at the top.
+- Keep `title` to 15 letters or fewer, such as `Print guide`, so it stays on one line with the buttons on every phone. A longer one gets smaller to fit. `npm run check:standards` points out long ones.
+- Give each step a `part: 'Name'` when there are two or more sections. The name is then above the step, and opens a list of the sections.
+- With more than one section, or more than six steps, a button at the top shows everything on one page.
+- `at` is the step to start at, counted from 0. `lead` is a line above the first step. `then` runs once when it closes, however that happens.
+- `words: 'own'` lets a picture for feedback show the steps. **Only when every step has nothing but the app's own fixed words.** Otherwise leave it out, and everything is covered.
+- `title`, `head` and `part` are made safe by the kit. `html` and `lead` are not: put `esc()` around anything a person typed.
+- Keep each step to one action, short enough to fit a normal phone without scrolling.
+
+A walkthrough where people learn by tapping or swiping the real thing stays as it is.
 
 ## What always works the same
 
@@ -107,6 +129,7 @@ Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `inst
 - **Updates** are looked for when the app opens, and when someone comes back after 10 minutes or more.
 - **Feedback** asks for Idea, Problem, Question or Comment. It opens in its own window, `#kfeed`, over anything else, so a half-filled form underneath is safe. Afterward people choose **Send another** or **Done**, and are back where they were.
 - **The speech bubble** is on every sheet while feedback is on. Put `Kit.talkBtn()` on the app's own screens too: setup, sign-in and finished screens as well. During play, put it on the pause screen.
+- **Short messages** sit above whatever is fixed at the bottom of the screen, such as a row of tabs. "Press back again to leave" does too.
 - **The five stars** always stay on one row.
 - **Light and dark** has three choices: System, Light and Dark. They are kept as `auto`, `light` and `dark`.
 - The kit adds `#update`, `#ksheet`, `#kfeed`, `#ktoast` and `#ksay` to the page if they aren't in `index.html`.
@@ -115,7 +138,7 @@ Buttons that work by themselves: `read`, `feedback`, `share`, `sharelink`, `inst
 
 Load `snapshot.js` after `kit.js`. The kit then offers a picture of the screen Feedback was tapped on. The box starts unticked, a tap shows all of it, and the words still go if the picture can't.
 
-**Everything is covered:** words, photos, drawings and QR codes become plain bars and boxes. Boxes people type in are drawn empty. This way, something new is never shown by mistake.
+**Everything is covered:** words, photos, drawings and QR codes become plain bars and boxes. Boxes people type in are drawn empty. Checkboxes and round choices show, but a tick shows only in a safe part. This way, something new is never shown by mistake.
 
 | Mark | What it does |
 | --- | --- |

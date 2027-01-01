@@ -87,3 +87,13 @@ for (const width of [320, 360, 390]) test(`the top bar fits during a game with F
     for (const words of ['Word 10 of 10', 'Word Match, 5 of 5']) expect(await page.evaluate(w => { const b = document.querySelector('header b'); b.textContent = w; return { over: b.scrollWidth > b.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll('header button')].some(x => x.getBoundingClientRect().width < 44) }; }, words), `${text}, ${words}`).toEqual({ over: false, page: false, small: false });
   }
 });
+
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1280, 800]]) for (const text of ['normal', 'xxl']) test(`a short message stays off the hint buttons, ${width} by ${height}, ${text}`, async ({ page, site }) => {
+  await page.setViewportSize({ width, height }); await site.open(page, { 'one-in-twelve.look': JSON.stringify({ text }) }); await start(page); await page.getByRole('button', { name: 'Sound' }).click(); await expect(page.locator('#ktoast')).toHaveClass('on');
+  await expect.poll(() => page.evaluate(() => { const a = document.querySelector('#acts').getBoundingClientRect(), m = document.querySelector('#ktoast').getBoundingClientRect(); return m.bottom <= a.top || a.top >= innerHeight; })).toBe(true);
+  const before = await game(page), at = await page.locator('#ktoast p').boundingBox(); await page.mouse.click(at.x + 6, at.y + at.height / 2); await expect(page.locator('#ktoast')).toBeHidden(); await expect(page.locator('#board .sel')).toHaveCount(0); expect((await game(page)).grid).toBe(before.grid);
+});
+test('Show me around can be opened during a game, and closes back to it', async ({ page, site }) => {
+  await site.open(page); await start(page); const before = await game(page); await page.getByRole('button', { name: 'Pause' }).click(); await page.locator('#ksheet').getByRole('button', { name: 'How to play' }).click(); await page.getByRole('button', { name: 'Show me around' }).click(); await expect(page.locator('#ksheet .foot p')).toHaveText('1 of 5');
+  await page.locator('#ksheet .bar').getByRole('button', { name: 'Close' }).click(); await expect(page.locator('#ksheet')).toBeHidden(); await page.waitForTimeout(200); expect(await here(page)).toBe('play'); expect((await game(page)).grid).toBe(before.grid);
+});

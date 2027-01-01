@@ -6,9 +6,9 @@ self.APP = {
   // Names the saved information on people's phones. Once an app is published, NEVER change it, or they lose sight of their data.
   id: 'one-in-twelve',
   name: 'One in Twelve',
-  version: '1.2.0',
+  version: '1.3.0',
   // The template version this app was last matched with. The update-from-template skill changes it.
-  template: '1.3.1',
+  template: '1.5.2',
   url: 'https://jimperry-panda2770.github.io/one-in-twelve/',
 
   // The address of the App Feedback script. It takes feedback and votes, and gives back only the ideas chosen for the voting list.
@@ -27,6 +27,8 @@ self.APP = {
 
   // Settings for the shared kit. Every one is explained in docs/kit.md. Functions, such as context(), go in app.js instead,
   // because this file is also sent between sw.js and the page, and functions can't be sent.
+  // Short messages stay above the hint buttons during a game.
+  above: '#acts',
   // The color themes. The first is the standard one. styles.css has the colors, and the swatch as .sw-name
   looks: { lagoon: 'Lagoon', meadow: 'Meadow', sunset: 'Sunset', fantastic: 'Fantastic' },
   fixed: 'Green always means found, and red always means not the word.',
@@ -39,6 +41,12 @@ self.APP = {
   testing: true,
 
   notes: [
+    { version: '1.3.0', date: 'January 1, 2027', main: 'An easier walkthrough, and messages that stay out of the way.', items: [
+      'Show me around has a new look. Back and Next stay in one place, and an X closes it.',
+      'Read aloud and Feedback are at the top of every step.',
+      'Short messages sit above the hint buttons. Tap one to close it, or have it read aloud.',
+      'A picture you add to feedback now shows the theme colors and checkboxes.'
+    ] },
     { version: '1.2.0', date: 'December 31, 2026', main: 'Letters slide into place, and Back takes you home.', items: [
       'In Cascade and Round Cascade, the word you found shrinks away and the letters slide down. The clock starts when they land.',
       'If your phone has animations turned off, you can still choose to see letters slide, in Game settings.',
