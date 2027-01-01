@@ -45,6 +45,8 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix. See `docs/versioning.md`.
 
 ## What every app needs
+`scripts/standards.json` is the dated list, and `npm run check:standards` says what this app doesn't have yet. It only warns. This app's answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for an app.** See `docs/standards.md`. In short:
+
 - Help with the version at the top and a search box, a walkthrough, and **Show me around** in Help.
 - "Update ready: X to Y" with Update now, What's new and Later. While the app is open, nothing installs without a yes. It may finish after the app is closed, and then says "Updated to version X".
 - Feedback: 1 to 5 stars on one row, then Idea, Problem, Question or Comment. A speech bubble on every screen opens it, including setup and sign-in, and the pause screen during play. It stays off until Jim approves an address.

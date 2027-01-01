@@ -18,6 +18,7 @@ description: Compare an existing app with PWA-Template and bring over chosen imp
    | High risk | `sw.js`, `data.js`, all saving and upgrade code | Only with Jim's yes for that exact change, and an upgrade test from the published version |
    | The app's own | `version.js`, `manifest.webmanifest`, `index.html`, `app.js`, `styles.css`, icons, words | Never replace. Edit single lines when needed |
 
+   Then run `npm run check:standards -- ../the-app` from the template's folder. It lists the standards the app doesn't have yet.
 4. **Look for trouble, and write it down:**
    - `version.js`: `id` never changes. Some apps' `id` differs from their folder name, because their information is saved under it. Look for fields only this app has.
    - `sw.js`: the offline copy's name, extra copies such as a photo reader, `config.js` handling, notifications, and addresses it must not touch.

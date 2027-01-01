@@ -5,8 +5,9 @@
 The template follows its own rules: a branch, a pull request, green checks, and Jim merges.
 
 1. Is it useful for **most** apps? If it is only for some, put it in `optional/`, or describe it in the docs.
-2. Raise `version` **and** `template` in `version.js`. In the template they are always the same.
-3. In `CHANGELOG.md`, write what existing apps would need to do.
+2. A new standard for every app goes at the top of `scripts/standards.json`. See [Standards](standards.md).
+3. Raise `version` **and** `template` in `version.js`. In the template they are always the same.
+4. In `CHANGELOG.md`, write what existing apps would need to do.
 
 New repositories get the newest template. **Existing apps never change by themselves.**
 
@@ -24,7 +25,7 @@ Claude compares the files, lists what belongs to that app, points out risks, and
 | --- | --- | --- |
 | 1 | `CLAUDE.md`, skills, forms, docs, `.gitignore` | No |
 | 2 | Checks, linting and workflows. Fix only what they find that is truly wrong | Mostly no |
-| 3 | Protect main, and require **All checks** | No. This is a setting |
+| 3 | Protect main and turn on security, as in [Getting started](getting-started.md). The check from step 2 has to be on `main` first. Run `npm run check:setup -- owner/repository` from the template to see what is missing | No. These are settings |
 | 4 | Browser tests for what that app does | No |
 | 5 | Security policy, and the shared kit. See [Moving to the kit](moving-to-the-kit.md) | Yes. New version |
 | 6 | `sw.js` | Yes. Test the update from the published version |
@@ -46,5 +47,5 @@ It is fine for an app to stop after step 4. Start with a simple app, and wait a 
 - Is Node 22 still supported? If not, raise it in `package.json` and both workflows.
 - Is `qrcode.js` still fine? Dependabot doesn't watch files copied from others.
 - Do the phone steps in [Testing](testing.md) by hand.
-- Compare a few apps' `template` numbers with the newest one.
+- From the template, run `npm run check:standards -- ../the-app` on a few apps.
 - Read `CLAUDE.md` again. Does it still say what you want?

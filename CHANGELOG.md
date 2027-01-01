@@ -5,6 +5,22 @@ The newest version is first, and must match `version` in `version.js`. The check
 
 Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- The standards check from PWA-Template 1.5.2 (`npm run check:standards`), with this app's answers in `scripts/standards-here.json`. It warns and never stops a merge.
+- `npm run check:setup`, which reads this repository's settings on GitHub.
+- The template's tests for walkthroughs, short messages, theme colors and checkboxes.
+
+### Changed
+- Shared kit 2.3.1, from 2.2.1. Every kit file is the template's, unchanged.
+- **Show me around** uses `Kit.walk()`. The five steps have the same words.
+- `APP.above` keeps short messages above the hint buttons.
+- Skills, the workflow, the pull request form and the documents match PWA-Template 1.5.2.
+
+### Saved data
+- No change.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added

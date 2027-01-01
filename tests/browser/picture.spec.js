@@ -8,7 +8,7 @@ async function start(page, site) { await watch(page); const got = await withInbo
 
 // Every action that opens a screen, with words that should show. Paused leaves itself out, so the game behind it shows. A new action has to be added to one of these two lists, or this test fails.
 const SCREENS = { menu: 'Menu', settings: 'Game settings', mywords: 'My words', match: 'Which word means this?', pause: 'Which word means this?', home: 'One word is hiding', resume: 'Letter', play: '', again: '', help: 'Help', walk: 'Welcome', privacy: 'Privacy', backups: 'Backup', look: 'Colors and text size', credits: 'About this app', news: 'What’s new', install: 'Put it on your phone', share: 'Share this app', erase: '', setaside: '', tasks: '', vote: '', beta: '', betanew: '' };
-const NOT_SCREENS = ['sayword', 'saymeaning', 'sound', 'letter', 'meaning', 'showme', 'next', 'choose', 'endgame', 'read', 'feedback', 'close', 'askyes', 'grown', 'sharelink', 'installnow', 'apps', 'later', 'reload', 'update', 'check', 'taskdone', 'tasklater', 'saveraw', 'backup', 'bringback', 'walkto', 'betagood', 'betabad'];
+const NOT_SCREENS = ['sayword', 'saymeaning', 'sound', 'letter', 'meaning', 'showme', 'next', 'choose', 'endgame', 'read', 'feedback', 'close', 'askyes', 'grown', 'sharelink', 'installnow', 'apps', 'later', 'reload', 'update', 'check', 'taskdone', 'tasklater', 'saveraw', 'backup', 'bringback', 'walkstep', 'walkall', 'betagood', 'betabad'];
 
 test('no screen shows a made-up private detail in the picture', async ({ page, site }) => {
   test.setTimeout(90000); await start(page, site); const list = await picture(page); none(list, 'My words'); expect(list.words).toContain('My words'); expect(list.words).toContain('Word Match');
@@ -50,4 +50,33 @@ test('drawings are cut to their outline, as on the page', async ({ page, site })
 
 test('without snapshot.js there is no picture', async ({ page, site }) => {
   site.edit('index.html', '<script src="snapshot.js"></script>\n', ''); await withInbox(site); await site.open(page); await page.locator('header [aria-label=Feedback]').click(); await expect(page.locator('#kfeed .stars')).toBeVisible(); await expect(page.locator('#kfeed .shot')).toHaveCount(0);
+});
+
+/* The colors in the picture at some places on the page. */
+const colors = (page, shot, places) => page.evaluate(async ([src, all]) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'), k = i.width / innerWidth; c.width = i.width; c.height = i.height; const pen = c.getContext('2d'); pen.drawImage(i, 0, 0); return all.map(([x, y]) => [...pen.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3)); }, [shot, places]);
+const close = (got, want, where) => got.forEach((v, i) => expect(Math.abs(v - want[i]), `${where}: ${got} should be near ${want}`).toBeLessThan(45));
+const board = (page, html, safe = true) => page.evaluate(([inside, ok]) => { document.querySelector('#board')?.remove(); const d = document.createElement('div'); d.id = 'board'; if (ok) d.dataset.safe = ''; d.style = 'position:fixed;inset:0;z-index:9;background:#fff;color:#000;color-scheme:light'; d.innerHTML = inside; for (const e of d.querySelectorAll('[data-css]')) e.style.cssText = e.dataset.css; document.body.append(d); }, [html, safe]);
+const at = (x, y, w, h, more) => `position:absolute;margin:0;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${more}`;
+
+test('colors that blend or change partway are painted, as on the page', async ({ page, site }) => {
+  await start(page, site);
+  await board(page, `<i data-css="${at(20, 20, 200, 40, 'background:linear-gradient(90deg, #ff0000 50%, #0000ff 0)')}"></i><i data-css="${at(20, 80, 200, 40, 'background:linear-gradient(90deg, #ff0000 0 25%, #00aa00 0 75%, #0000ff 0)')}"></i><i data-css="${at(20, 140, 40, 200, 'background:linear-gradient(#ffffff, #000000)')}"></i><i data-css="${at(100, 140, 100, 100, 'background:linear-gradient(to left, #0000ff 20px, #ff0000 20px)')}"></i>
+    <i data-css="${at(20, 360, 100, 40, 'background:radial-gradient(#ff0000, #0000ff) #00aa00')}"></i><i data-css="${at(140, 360, 100, 40, `background:url(${PHOTO}) #00aa00`)}"></i>`);
+  const { shot } = await picture(page), [half, rest, first, middle, last, top, low, left, right, round, photo] = await colors(page, shot, [[60, 40], [180, 40], [40, 100], [120, 100], [200, 100], [40, 150], [40, 330], [140, 190], [193, 190], [70, 380], [190, 380]]);
+  close(half, [255, 0, 0], 'first half'); close(rest, [0, 0, 255], 'second half'); close(first, [255, 0, 0], 'first quarter'); close(middle, [0, 170, 0], 'middle'); close(last, [0, 0, 255], 'last quarter'); close(top, [242, 242, 242], 'top of a blend'); close(low, [13, 13, 13], 'bottom of a blend'); close(left, [255, 0, 0], 'left'); close(right, [0, 0, 255], 'right');
+  close(round, [0, 170, 0], 'a kind it can’t paint keeps its plain color'); close(photo, [0, 170, 0], 'a photo is never painted');
+});
+
+test('the theme colors show in the picture of Colors and text size', async ({ page, site }) => {
+  await start(page, site); await page.evaluate(() => Kit.ACTIONS.look()); await page.waitForTimeout(60);
+  const places = await page.evaluate(() => [...document.querySelectorAll('#ksheet .looks i')].flatMap(i => { const r = i.getBoundingClientRect(); return [[r.left + r.width * .25, r.top + r.height / 2], [r.right - 5, r.top + r.height / 2]]; })); expect(places.length).toBeGreaterThanOrEqual(4);
+  const got = await colors(page, (await picture(page)).shot, places); for (let i = 0; i < got.length; i += 2) expect(Math.hypot(...got[i].map((v, n) => v - got[i + 1][n])), `theme ${i / 2 + 1} has two colors`).toBeGreaterThan(60);
+});
+
+test('checkboxes and round choices show, and whether they are ticked only in a safe part', async ({ page, site }) => {
+  await start(page, site); const boxes = `<input type="checkbox" checked data-css="${at(20, 20, 40, 40, 'accent-color:#0000cc')}"><input type="checkbox" data-css="${at(80, 20, 40, 40, 'accent-color:#0000cc')}"><input type="radio" checked data-css="${at(20, 80, 40, 40, 'accent-color:#0000cc')}"><input type="radio" data-css="${at(80, 80, 40, 40, 'accent-color:#0000cc')}">`;
+  const see = async () => { const { shot } = await picture(page); const dark = await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'), k = i.width / innerWidth; c.width = i.width; c.height = i.height; const pen = c.getContext('2d'); pen.drawImage(i, 0, 0); return [[20, 20], [80, 20], [20, 80], [80, 80]].map(([x, y]) => { const d = pen.getImageData(Math.round(x * k), Math.round(y * k), Math.round(40 * k), Math.round(40 * k)).data; let ink = 0, blue = 0; for (let n = 0; n < d.length; n += 4) { if (Math.min(d[n], d[n + 1], d[n + 2]) < 190) ink++; if (d[n + 2] > 150 && d[n] < 110 && d[n + 1] < 110) blue++; } return [ink, blue]; }); }, shot); return dark; };
+  await board(page, boxes); let [box, empty, dot, ring] = await see(); for (const [ink] of [box, empty, dot, ring]) expect(ink, 'the outline shows').toBeGreaterThan(20); expect(box[1]).toBeGreaterThan(200); expect(dot[1]).toBeGreaterThan(60); expect(empty[1]).toBeLessThan(10); expect(ring[1]).toBeLessThan(10);
+  await board(page, boxes, false); [box, empty, dot, ring] = await see(); for (const [ink, blue] of [box, empty, dot, ring]) { expect(ink, 'the outline shows').toBeGreaterThan(20); expect(blue, 'a tick could be private').toBeLessThan(10); }
+  const ticked = [box, empty, dot, ring]; await board(page, boxes.replaceAll(' checked', ''), false); expect(await see(), 'ticked and not ticked look exactly the same').toEqual(ticked);
 });

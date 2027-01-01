@@ -1,7 +1,7 @@
 'use strict';
 /* One in Twelve: the screens. The rules are in engine.js, the words in words.js and what is saved in model.js. */
 {
-  const { $, esc, ACTIONS, open, allSafe, close, ask, row, button, toast, say, icon, store, talkBtn } = Kit; // the shared kit. See docs/kit.md
+  const { $, esc, ACTIONS, open, allSafe, close, ask, row, toast, say, icon, store, talkBtn } = Kit; // the shared kit. See docs/kit.md
   const data = Data.create(Model, { appVersion: APP.version });
   const main = $('#app');
   const voting = !!APP.inbox && typeof Vote === 'object';
@@ -452,19 +452,14 @@
 
   const demo = '<div class="demo" aria-hidden="true">WONLCSCANECOICHNSASHCREST</div>'.replace(/>([A-Z]+)</, (_, l) => `>${[...l].map((c, i) => `<i class="${i > 19 ? 'on' : ''}">${c}</i>`).join('')}<`);
   const STEPS = [
-    ['Welcome', '<p>One word is hiding in every grid. Here’s how to find it. It takes about a minute.</p>'],
-    ['Find the word', `${demo}<p>It’s on one of 12 lines: across, down or diagonal. Slide across it, or tap its first and last letters. Here, it’s CREST.</p>`],
-    ['Stuck?', '<p>Letter shows one letter at a time. Meaning tells you what the word means. In a round, hints lower your stars a little.</p>'],
-    ['Learn the words', '<p>Every word you find goes into My words. Once you have five, play Word Match.</p>'],
-    ['Need a hand?', '<p>The question mark opens Help. The three dots open the menu.</p>']
+    { head: 'Welcome', html: '<p>One word is hiding in every grid. Here’s how to find it. It takes about a minute.</p>' },
+    { head: 'Find the word', html: `${demo}<p>It’s on one of 12 lines: across, down or diagonal. Slide across it, or tap its first and last letters. Here, it’s CREST.</p>` },
+    { head: 'Stuck?', html: '<p>Letter shows one letter at a time. Meaning tells you what the word means. In a round, hints lower your stars a little.</p>' },
+    { head: 'Learn the words', html: '<p>Every word you find goes into My words. Once you have five, play Word Match.</p>' },
+    { head: 'Need a hand?', html: '<p>The question mark opens Help. The three dots open the menu.</p>' }
   ];
-  function walk(n) {
-    const end = n === STEPS.length - 1;
-    open(STEPS[n][0], `<p class="soft small">Step ${n + 1} of ${STEPS.length}</p>${STEPS[n][1]}${end ? '' : button('walkto', 'Next', true).replace('>', ` data-n="${n + 1}">`)}${n ? button('walkto', 'Back').replace('>', ` data-n="${n - 1}">`) : ''}`, end ? 'Start' : 'Skip');
-    allSafe(); Kit.whenClosed(() => store.set('walked', true));
-  }
-  ACTIONS.walk = () => walk(0);
-  ACTIONS.walkto = pressed => walk(Number(pressed.dataset.n));
+  // Every step has only the game's own words, so a picture for feedback can show them.
+  ACTIONS.walk = () => Kit.walk('Show me around', STEPS, { words: 'own', then: () => store.set('walked', true) });
 
   /* ---------- Start ---------- */
   // Words about the game, never the person, that can go with feedback.
@@ -497,7 +492,7 @@
   go('home');
   Kit.startUpdates();
   if (loaded.status === 'upgraded') toast('Your words were updated for this version. A copy from before is in Backup.');
-  if (state && !store.get('walked')) walk(0);
+  if (state && !store.get('walked')) ACTIONS.walk();
   // Asks the browser not to clear this game's information when space runs low. It may say no.
   navigator.storage?.persist?.().catch(() => {});
 }
